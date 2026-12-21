@@ -1,0 +1,80 @@
+---
+Name: silvershop-usp-payment-badges
+# Under everything else, so a project always has the last word
+Before: '*'
+---
+# The payment icons to choose from in the CMS. In a project's own YAML:
+#   only: ['visa', 'paypal']                  # offer just these
+#   badges: { maestro: false }                # leave one out
+#   badges: { girocard: { label: 'girocard', group: 'europe', file: 'app/client/images/girocard.svg' } }   # add one
+SilverShop\Usp\UspPaymentBadges:
+  badges:
+    # cards
+    visa: { label: 'Visa', group: 'cards' }
+    mastercard: { label: 'Mastercard', group: 'cards' }
+    maestro: { label: 'Maestro', group: 'cards' }
+    amex: { label: 'American Express', group: 'cards' }
+    diners: { label: 'Diners Club', group: 'cards' }
+    discover: { label: 'Discover', group: 'cards' }
+    jcb: { label: 'JCB', group: 'cards' }
+    unionpay: { label: 'UnionPay', group: 'cards' }
+    cartesbancaires: { label: 'Cartes Bancaires', group: 'cards' }
+    dankort: { label: 'Dankort', group: 'cards' }
+    elo: { label: 'Elo', group: 'cards' }
+    rupay: { label: 'RuPay', group: 'cards' }
+    # wallets
+    paypal: { label: 'PayPal', group: 'wallets' }
+    applepay: { label: 'Apple Pay', group: 'wallets' }
+    googlepay: { label: 'Google Pay', group: 'wallets' }
+    amazonpay: { label: 'Amazon Pay', group: 'wallets' }
+    alipay: { label: 'Alipay', group: 'wallets' }
+    wechatpay: { label: 'WeChat Pay', group: 'wallets' }
+    venmo: { label: 'Venmo', group: 'wallets' }
+    paysafecard: { label: 'paysafecard', group: 'wallets' }
+    bitcoin: { label: 'Bitcoin', group: 'wallets' }
+    # later
+    klarna: { label: 'Klarna', group: 'later' }
+    riverty: { label: 'Riverty', group: 'later' }
+    in3: { label: 'in3', group: 'later' }
+    billink: { label: 'Billink', group: 'later' }
+    afterpay: { label: 'Afterpay', group: 'later' }
+    clearpay: { label: 'Clearpay', group: 'later' }
+    affirm: { label: 'Affirm', group: 'later' }
+    sezzle: { label: 'Sezzle', group: 'later' }
+    zip: { label: 'Zip', group: 'later' }
+    # benelux
+    ideal: { label: 'iDEAL | Wero', group: 'benelux' }
+    wero: { label: 'Wero', group: 'benelux' }
+    bancontact: { label: 'Bancontact', group: 'benelux' }
+    kbc: { label: 'KBC/CBC', group: 'benelux' }
+    belfius: { label: 'Belfius', group: 'benelux' }
+    payconiq: { label: 'Payconiq', group: 'benelux' }
+    # europe
+    sepa: { label: 'SEPA direct debit', group: 'europe' }
+    eps: { label: 'EPS', group: 'europe' }
+    twint: { label: 'TWINT', group: 'europe' }
+    postfinance: { label: 'PostFinance', group: 'europe' }
+    przelewy24: { label: 'Przelewy24', group: 'europe' }
+    blik: { label: 'BLIK', group: 'europe' }
+    trustly: { label: 'Trustly', group: 'europe' }
+    bizum: { label: 'Bizum', group: 'europe' }
+    mbway: { label: 'MB WAY', group: 'europe' }
+    satispay: { label: 'Satispay', group: 'europe' }
+    swish: { label: 'Swish', group: 'europe' }
+    vipps: { label: 'Vipps', group: 'europe' }
+    mobilepay: { label: 'MobilePay', group: 'europe' }
+    # world
+    interac: { label: 'Interac', group: 'world' }
+    pix: { label: 'Pix', group: 'world' }
+    boleto: { label: 'Boleto', group: 'world' }
+    oxxo: { label: 'OXXO', group: 'world' }
+    mercadopago: { label: 'Mercado Pago', group: 'world' }
+    upi: { label: 'UPI', group: 'world' }
+    paytm: { label: 'Paytm', group: 'world' }
+    mpesa: { label: 'M-Pesa', group: 'world' }
+    grabpay: { label: 'GrabPay', group: 'world' }
+    fpx: { label: 'FPX', group: 'world' }
+    gcash: { label: 'GCash', group: 'world' }
+    kakaopay: { label: 'Kakao Pay', group: 'world' }
+    naverpay: { label: 'Naver Pay', group: 'world' }
+    konbini: { label: 'Konbini', group: 'world' }

@@ -6,17 +6,17 @@ namespace SilverShop\Usp;
 
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Manifest\ModuleResourceLoader;
 use SilverStripe\Model\ArrayData;
 use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Omnipay\GatewayInfo;
 use SilverStripe\ORM\FieldType\DBHTMLText;
+use Throwable;
 
 /**
- * A known-marks library of payment-method badges plus a security/SSL badge, rendered inline so they inherit
- * `currentColor`. The shipped marks are deliberately NEUTRAL wordmark placeholders (a bordered chip with the scheme
- * name), not the official brand logos — a project that wants the real artwork overrides the relevant key via YAML on
- * {@link UspPaymentBadges} (or swaps the whole `badges` map). Which badges show is a SiteConfig multi-select
- * ({@link UspSiteConfigExtension::$db} `EnabledPaymentBadges`); the comma-separated enum there must stay in step with
- * the keys below.
+ * The payment icons a shop can show: the logos in `_config/payment-badges.yml` (files in `client/payment-icons/`) and
+ * its own ({@see UspPaymentIcon}). Which ones, and in which order, is chosen in the CMS and kept on SiteConfig as a list
+ * of keys ({@see UspSiteConfigExtension}, `EnabledPaymentBadges`). Also holds the "secure checkout" badge.
  */
 class UspPaymentBadges
 {
@@ -24,26 +24,27 @@ class UspPaymentBadges
     use Configurable;
 
     /**
-     * The payment-badge enum values, in display order. Mirror this in the SiteConfig MultiEnum column.
+     * The groups in the CMS, in this order. A badge with another group, or none, comes under "Other".
      */
-    public const KEYS = 'ideal,bancontact,visa,mastercard,amex,paypal,applepay,googlepay,klarna';
+    public const GROUPS = ['cards', 'wallets', 'later', 'benelux', 'europe', 'world', 'other'];
+
+    private const FILES = 'silvershop-suite/usp:client/payment-icons/';
 
     /**
-     * Map of badge key => ['label' => string, 'svg' => string]. Override via YAML to ship official artwork.
+     * What there is to choose from: key => label, group (one of {@see self::GROUPS}) and, for a project's own, file (a
+     * path in the project or `vendor/module:path`). `false` leaves one out. The logos of this module are in
+     * `_config/payment-badges.yml`.
      *
-     * @var array<string, array{label: string, svg: string}>
+     * @var array<string, array{label?: string, group?: string, file?: string}|false>
      */
-    private static array $badges = [
-        'ideal' => ['label' => 'iDEAL', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="iDEAL"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="currentColor">iDEAL</text></svg>'],
-        'bancontact' => ['label' => 'Bancontact', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Bancontact"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="18" text-anchor="middle" font-family="system-ui,sans-serif" font-size="6" font-weight="600" fill="currentColor">Bancontact</text></svg>'],
-        'visa' => ['label' => 'Visa', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Visa"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" font-style="italic" fill="currentColor">VISA</text></svg>'],
-        'mastercard' => ['label' => 'Mastercard', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Mastercard"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><circle cx="20" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.8"/><circle cx="28" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'],
-        'amex' => ['label' => 'American Express', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="American Express"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="18" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="currentColor">AMEX</text></svg>'],
-        'paypal' => ['label' => 'PayPal', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="PayPal"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" font-style="italic" fill="currentColor">PayPal</text></svg>'],
-        'applepay' => ['label' => 'Apple Pay', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Apple Pay"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7.5" font-weight="600" fill="currentColor">Apple Pay</text></svg>'],
-        'googlepay' => ['label' => 'Google Pay', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Google Pay"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="7" font-weight="600" fill="currentColor">Google Pay</text></svg>'],
-        'klarna' => ['label' => 'Klarna', 'svg' => '<svg class="usp-badge__svg" viewBox="0 0 48 30" role="img" aria-label="Klarna"><rect x="1" y="1" width="46" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><text x="24" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="700" fill="currentColor">Klarna</text></svg>'],
-    ];
+    private static array $badges = [];
+
+    /**
+     * Offer only these keys, when not empty.
+     *
+     * @var list<string>
+     */
+    private static array $only = [];
 
     /**
      * The security/SSL reassurance badge (a padlock + "Secure" wording). Shown via SiteConfig.ShowSecurityBadge.
@@ -51,57 +52,158 @@ class UspPaymentBadges
     private static string $security_svg = '<svg class="usp-badge__svg usp-badge__svg--security" viewBox="0 0 64 30" role="img" aria-label="Secure checkout"><rect x="1" y="1" width="62" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/><rect x="8" y="13" width="9" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 13v-2a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="38" y="19" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="600" fill="currentColor">Secure</text></svg>';
 
     /**
-     * @return array<string, array{label: string, svg: string}>
+     * What there is to choose from, without the shop's own icons.
+     *
+     * @return array<string, array{label: string, group: string, file: string}>
      */
     public function badges(): array
     {
-        return (array) $this->config()->get('badges');
-    }
-
-    /**
-     * Dropdown/checkbox options: key => label.
-     *
-     * @return array<string, string>
-     */
-    public function options(): array
-    {
-        $options = [];
-        foreach ($this->badges() as $key => $badge) {
-            $options[$key] = _t(self::class . '.badge_' . $key, $badge['label'] ?? $key);
-        }
-
-        return $options;
-    }
-
-    /**
-     * The enabled badges (in the library's defined order) as a render-ready list of ArrayData {Key, Label, SVG}.
-     *
-     * @param string|null $enabledCsv The SiteConfig MultiEnum value (comma-separated keys).
-     */
-    public function enabled(?string $enabledCsv): ArrayList
-    {
-        $wanted = array_filter(array_map('trim', explode(',', (string) $enabledCsv)));
-        $list = ArrayList::create();
-        if ($wanted === []) {
-            return $list;
-        }
-
-        foreach ($this->badges() as $key => $badge) {
-            if (!in_array($key, $wanted, true)) {
+        $only = array_filter((array) static::config()->get('only'));
+        $badges = [];
+        foreach ((array) static::config()->get('badges') as $key => $badge) {
+            if (!is_array($badge) || ($only !== [] && !in_array($key, $only, true))) {
                 continue;
             }
-            $list->push(ArrayData::create([
-                'Key' => $key,
-                'Label' => _t(self::class . '.badge_' . $key, $badge['label'] ?? $key),
-                'SVG' => DBHTMLText::create()->setValue($badge['svg'] ?? ''),
-            ]));
+            $group = (string) ($badge['group'] ?? '');
+            $badges[(string) $key] = [
+                'label' => _t(self::class . '.badge_' . $key, (string) ($badge['label'] ?? $key)),
+                'group' => in_array($group, self::GROUPS, true) ? $group : 'other',
+                'file' => (string) ($badge['file'] ?? self::FILES . $key . '.svg'),
+            ];
+        }
+
+        return $badges;
+    }
+
+    /**
+     * Everything that can be ticked in the CMS, per group: Title and Badges (Key, Label, URL). The shop's own come last.
+     *
+     * @return ArrayList<ArrayData>
+     */
+    public function choices(): ArrayList
+    {
+        $groups = array_fill_keys(self::GROUPS, []);
+        foreach ($this->badges() as $key => $badge) {
+            $groups[$badge['group']][] = $this->badge($key, $badge['label'], $this->url($badge['file']));
+        }
+        $groups['own'] = array_values($this->own());
+
+        $list = ArrayList::create();
+        foreach ($groups as $group => $badges) {
+            if ($badges !== []) {
+                $list->push(ArrayData::create([
+                    'Title' => $this->groupTitle($group),
+                    'Badges' => ArrayList::create($badges),
+                ]));
+            }
         }
 
         return $list;
     }
 
+    /**
+     * The chosen ones in the chosen order: Key, Label and URL. One that isn't offered any more is left out.
+     *
+     * @param string|null $chosen the keys, separated by commas
+     * @return ArrayList<ArrayData>
+     */
+    public function enabled(?string $chosen): ArrayList
+    {
+        $list = ArrayList::create();
+        $keys = self::keys($chosen);
+        if ($keys === []) {
+            return $list;
+        }
+
+        $badges = $this->badges();
+        $hasOwn = array_filter($keys, static fn (string $key): bool => str_starts_with($key, UspPaymentIcon::KEY_PREFIX));
+        $own = $hasOwn === [] ? [] : $this->own();
+        foreach ($keys as $key) {
+            if (isset($own[$key])) {
+                $list->push($own[$key]);
+            } elseif (isset($badges[$key])) {
+                $list->push($this->badge($key, $badges[$key]['label'], $this->url($badges[$key]['file'])));
+            }
+        }
+
+        return $list;
+    }
+
+    /**
+     * A list of keys as it is kept: each once, in order.
+     *
+     * @return list<string>
+     */
+    public static function keys(?string $chosen): array
+    {
+        $keys = array_map('trim', explode(',', (string) $chosen));
+
+        return array_values(array_unique(array_filter(
+            $keys,
+            static fn (string $key): bool => preg_match('/^[\w-]+$/', $key) === 1
+        )));
+    }
+
+    /**
+     * How customers can pay in this shop now, as a reminder in the CMS. Empty without silvershop/core.
+     *
+     * @return list<string>
+     */
+    public function offeredNow(): array
+    {
+        if (!class_exists(GatewayInfo::class)) {
+            return [];
+        }
+        try {
+            return array_values(GatewayInfo::getSupportedGateways());
+        } catch (Throwable) {
+            // none configured yet
+            return [];
+        }
+    }
+
     public function securitySvg(): DBHTMLText
     {
         return DBHTMLText::create()->setValue((string) $this->config()->get('security_svg'));
+    }
+
+    /**
+     * @return array<string, ArrayData>
+     */
+    private function own(): array
+    {
+        $own = [];
+        foreach (UspPaymentIcon::get()->sort('ID') as $icon) {
+            $url = $icon->ImageURL();
+            if ($url !== '') {
+                $own[$icon->Key()] = $this->badge($icon->Key(), (string) $icon->Title, $url);
+            }
+        }
+
+        return $own;
+    }
+
+    private function badge(string $key, string $label, string $url): ArrayData
+    {
+        return ArrayData::create(['Key' => $key, 'Label' => $label, 'URL' => $url]);
+    }
+
+    private function url(string $file): string
+    {
+        return (string) ModuleResourceLoader::resourceURL($file);
+    }
+
+    private function groupTitle(string $group): string
+    {
+        return match ($group) {
+            'cards' => _t(self::class . '.GroupCards', 'Cards'),
+            'wallets' => _t(self::class . '.GroupWallets', 'Wallets'),
+            'later' => _t(self::class . '.GroupLater', 'Pay later'),
+            'benelux' => _t(self::class . '.GroupBenelux', 'Netherlands and Belgium'),
+            'europe' => _t(self::class . '.GroupEurope', 'Rest of Europe'),
+            'world' => _t(self::class . '.GroupWorld', 'Rest of the world'),
+            'own' => _t(self::class . '.GroupOwn', 'Your own icons'),
+            default => _t(self::class . '.GroupOther', 'Other'),
+        };
     }
 }

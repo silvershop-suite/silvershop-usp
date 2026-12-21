@@ -1,0 +1,113 @@
+/* The payment icons in the CMS */
+.usp-badges-field__hint,
+.usp-badges-field__empty {
+  margin: 0 0 1em;
+  color: #566779;
+}
+
+.usp-badges-field__title {
+  float: none;
+  width: auto;
+  margin: 0 0 0.4em;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.usp-badges-field__chosen {
+  margin-bottom: 1.5em;
+  padding: 1em;
+  border: 1px solid #ced5e1;
+  border-radius: 4px;
+  background: #f6f7f8;
+}
+
+.usp-badges-field__empty {
+  margin: 0;
+}
+
+.usp-badges-field__order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.usp-badges-field__item {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #ced5e1;
+  border-radius: 4px;
+  background: #fff;
+  cursor: grab;
+}
+
+.usp-badges-field__item--dragged {
+  opacity: 0.4;
+}
+
+.usp-badges-field__move {
+  width: 1.8em;
+  height: 2.6em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #43536d;
+  font-size: 1em;
+  line-height: 1;
+}
+
+.usp-badges-field__move:hover {
+  background: #e8ecf2;
+}
+
+.usp-badges-field__item:first-child [data-usp-move="-1"],
+.usp-badges-field__item:last-child [data-usp-move="1"] {
+  visibility: hidden;
+}
+
+.usp-badges-field img {
+  flex: none;
+  width: 38px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.usp-badges-field__group {
+  min-width: 0;
+  margin: 0 0 1em;
+  padding: 0;
+  border: 0;
+}
+
+.usp-badges-field__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.usp-badges-field__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.4em 0.7em;
+  border: 1px solid #ced5e1;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.usp-badges-field__option:hover {
+  border-color: #0071c4;
+}
+
+.usp-badges-field__option:has(:checked) {
+  border-color: #0071c4;
+  box-shadow: 0 0 0 1px #0071c4;
+}
+
+.usp-badges-field__option input {
+  margin: 0;
+}

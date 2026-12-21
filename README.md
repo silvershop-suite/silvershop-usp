@@ -48,7 +48,7 @@ set, or a custom uploaded image), an optional link, a set of **placements**, an 
 optional **Visible from / until** schedule window.
 
 The announcement-bar *behaviour* lives on SiteConfig (CMS → Settings → USPs): enable the bar, allow dismissal, rotate
-between messages (and the interval), plus which payment badges and the secure-checkout badge show.
+between messages (and the interval), plus which payment icons and the secure-checkout badge show.
 
 ## Theme integration contract
 
@@ -100,18 +100,47 @@ SilverShop\Usp\UspIconSet:
 
 Each USP may instead upload a custom icon image, which takes precedence over the chosen key.
 
-## Payment & security badges
+## Payment icons
 
-The shipped payment marks are **neutral placeholders** (a bordered chip with the scheme name), not the official brand
-logos. To ship official artwork, override the relevant key (or the whole map) via YAML:
+Under **CMS → Settings → USPs** you tick the payment icons to show and put them in order, by dragging or with the arrows. There
+are more than 60 logos, in groups: cards, wallets, pay later, Netherlands and Belgium, the rest of Europe and the rest of the
+world. A new site shows none. Above the list stands how customers can pay now (from `Payment.allowed_gateways`), as a reminder:
+show only what they can really choose.
+
+For a method that isn't there, add **your own icon** below the list: a name and an image (png, jpg or webp, 114 x 72 pixels).
+
+### What there is to choose from
+
+The list is in `_config/payment-badges.yml`. A project changes it in its own YAML:
 
 ```yaml
 SilverShop\Usp\UspPaymentBadges:
+  # Offer just these
+  only: ['ideal', 'bancontact', 'visa', 'mastercard', 'paypal', 'girocard']
   badges:
-    ideal:
-      label: 'iDEAL'
-      svg: '<svg ...>...official mark...</svg>'
+    # Leave one out
+    maestro: false
+    # Add one, or give one another logo
+    girocard:
+      label: 'girocard'
+      group: 'europe'   # cards, wallets, later, benelux, europe, world
+      file: 'app/client/images/girocard.svg'
 ```
+
+A file of the project has to be in a folder that Composer exposes (`extra.expose` in the project's `composer.json`). An icon that
+isn't offered any more also disappears from the site. Flush after a change.
+
+### The logos
+
+They come from [activemerchant/payment_icons](https://github.com/activemerchant/payment_icons) by Shopify (MIT, see
+`client/payment-icons/LICENSE`; taken over on 2026-12-21, `3a96c594e6`). The licence is about the files: the names and logos are
+trademarks of their owners.
+
+### In a template
+
+`<% include SilverShop/Usp/PaymentBadges %>` shows them; the file `SilverShop/Usp/PaymentBadges.ss` in `app/templates/` replaces
+that. Or build it yourself with `$PaymentBadges`: `Badges` (each with `Key`, `Label` and `URL`), `ShowSecurity` and
+`SecuritySVG` for the "secure checkout" badge.
 
 ## Roadmap
 

@@ -50,7 +50,10 @@
     "extra": {
         "branch-alias": {
             "dev-main": "1.x-dev"
-        }
+        },
+        "expose": [
+            "client"
+        ]
     },
     "autoload": {
         "psr-4": {

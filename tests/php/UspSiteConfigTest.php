@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace SilverShop\Usp\Tests;
 
 use SilverShop\Usp\Usp;
-use SilverShop\Usp\UspPaymentBadges;
 use SilverShop\Usp\UspSiteConfigExtension;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
- * The SiteConfig behaviour extension: the knobs persist, the CMS fields are added, the fallback accessors work, and
- * the payment-badge library resolves enabled marks.
+ * The SiteConfig behaviour extension: the knobs persist, the CMS fields are added and the fallback accessors work.
  */
 class UspSiteConfigTest extends SapphireTest
 {
@@ -63,22 +61,5 @@ class UspSiteConfigTest extends SapphireTest
 
         $this->assertSame(['Footer item'], $config->USPs('footer')->column('Title'));
         $this->assertCount(0, $config->USPs('home'));
-    }
-
-    public function testPaymentBadgeLibraryEnabled(): void
-    {
-        $badges = UspPaymentBadges::singleton()->enabled('visa,paypal,bogus');
-
-        // Returns the known marks, in the library's order, skipping unknown keys.
-        $this->assertSame(['visa', 'paypal'], $badges->column('Key'));
-        foreach ($badges as $badge) {
-            $this->assertStringContainsString('<svg', (string) $badge->SVG->getValue());
-        }
-    }
-
-    public function testPaymentBadgeLibraryEmpty(): void
-    {
-        $this->assertCount(0, UspPaymentBadges::singleton()->enabled(''));
-        $this->assertCount(0, UspPaymentBadges::singleton()->enabled(null));
     }
 }

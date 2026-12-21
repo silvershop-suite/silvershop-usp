@@ -6,8 +6,11 @@ namespace SilverShop\Usp;
 
 use SilverStripe\Core\Extension;
 use SilverStripe\Forms\CheckboxField;
-use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\GridField\GridField;
+use SilverStripe\Forms\GridField\GridFieldConfig_RecordEditor;
+use SilverStripe\Forms\GridField\GridFieldFilterHeader;
+use SilverStripe\Forms\GridField\GridFieldSortableHeader;
 use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\NumericField;
 use SilverStripe\Model\ArrayData;
@@ -37,7 +40,8 @@ class UspSiteConfigExtension extends Extension
         'AnnouncementDismissible' => 'Boolean(1)',
         'AnnouncementRotate' => 'Boolean(0)',
         'AnnouncementRotateSeconds' => 'Int',
-        'EnabledPaymentBadges' => 'MultiEnum("ideal,bancontact,visa,mastercard,amex,paypal,applepay,googlepay,klarna")',
+        // the keys of UspPaymentBadges in the chosen order, separated by commas
+        'EnabledPaymentBadges' => 'Text',
         'ShowSecurityBadge' => 'Boolean(0)',
     ];
 
@@ -61,14 +65,16 @@ class UspSiteConfigExtension extends Extension
         ];
 
         $badges = [
-            HeaderField::create('UspBadgesHeader', _t(self::class . '.BadgesHeader', 'Payment & security badges')),
-            CheckboxSetField::create(
-                'EnabledPaymentBadges',
-                _t(self::class . '.PaymentBadges', 'Payment methods to show'),
-                UspPaymentBadges::singleton()->options()
+            PaymentBadgesField::create('EnabledPaymentBadges', _t(self::class . '.BadgesHeader', 'Payment icons')),
+            GridField::create(
+                'UspPaymentIcons',
+                _t(self::class . '.OwnIcons', 'Your own icons'),
+                UspPaymentIcon::get(),
+                GridFieldConfig_RecordEditor::create()
+                    ->removeComponentsByType([GridFieldFilterHeader::class, GridFieldSortableHeader::class])
             )->setDescription(_t(
-                self::class . '.PaymentBadgesDesc',
-                'Rendered by the footer / checkout payment-badges include.'
+                self::class . '.OwnIconsDesc',
+                'For a method that isn\'t in the list. A new one is shown at once, as the last; save this page first.'
             )),
             CheckboxField::create('ShowSecurityBadge', _t(self::class . '.SecurityBadge', 'Show a secure-checkout badge')),
         ];

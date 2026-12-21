@@ -109,7 +109,7 @@ class UspRenderTest extends SapphireTest
         $html = $this->render('<% include SilverShop/Usp/PaymentBadges %>');
 
         $this->assertStringContainsString('usp-badges', $html);
-        $this->assertStringContainsString('aria-label="iDEAL"', $html);
+        $this->assertMatchesRegularExpression('#<img [^>]*ideal\.svg[^>]*alt="iDEAL \| Wero"#', $html);
         $this->assertStringContainsString('aria-label="Secure checkout"', $html);
     }
 }
