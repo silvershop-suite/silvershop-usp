@@ -1,5 +1,8 @@
 ---
 Name: silvershop-usp
+# After silvershop/core, which makes Settings > Shop with its own tabs (a soft dependency: without core this is ignored)
+After:
+  - silvershop-extensions
 ---
 SilverStripe\SiteConfig\SiteConfig:
   extensions:

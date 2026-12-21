@@ -7,6 +7,9 @@ namespace SilverShop\Usp\Tests;
 use SilverShop\Usp\Usp;
 use SilverShop\Usp\UspSiteConfigExtension;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\Tab;
+use SilverStripe\Forms\TabSet;
 use SilverStripe\SiteConfig\SiteConfig;
 
 /**
@@ -48,6 +51,21 @@ class UspSiteConfigTest extends SapphireTest
         $this->assertNotNull($fields->dataFieldByName('AnnouncementBarEnabled'));
         $this->assertNotNull($fields->dataFieldByName('EnabledPaymentBadges'));
         $this->assertNotNull($fields->dataFieldByName('ShowSecurityBadge'));
+    }
+
+    /**
+     * Another module can make a plain "Shop" tab (fields straight into Root.Shop) before silvershop/core makes its
+     * sub-tabs there. That used to throw "'ShopTabs' didn't exist" and broke the whole settings screen.
+     */
+    public function testPlainShopTabDoesNotBreakTheSettings(): void
+    {
+        $fields = FieldList::create(TabSet::create('Root', Tab::create('Main'), Tab::create('Shop')));
+        $extension = new UspSiteConfigExtension();
+        $extension->setOwner(SiteConfig::current_site_config());
+        $method = new \ReflectionMethod($extension, 'updateCMSFields');
+        $method->invoke($extension, $fields);
+
+        $this->assertNotNull($fields->fieldByName('Root.Usp.EnabledPaymentBadges'));
     }
 
     public function testFallbackAccessorsOnSiteConfig(): void

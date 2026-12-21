@@ -79,7 +79,8 @@ class UspSiteConfigExtension extends Extension
             CheckboxField::create('ShowSecurityBadge', _t(self::class . '.SecurityBadge', 'Show a secure-checkout badge')),
         ];
 
-        $tab = $fields->fieldByName('Root.Shop') ? 'Root.Shop.ShopTabs.Usp' : 'Root.Usp';
+        // Under Settings > Shop when silvershop/core has made its tabs there; a module can make a plain "Shop" tab first.
+        $tab = $fields->fieldByName('Root.Shop.ShopTabs') ? 'Root.Shop.ShopTabs.Usp' : 'Root.Usp';
         $fields->addFieldsToTab($tab, array_merge($announcement, $badges));
         $fields->findOrMakeTab($tab)->setTitle(_t(self::class . '.TabTitle', 'USPs'));
     }
